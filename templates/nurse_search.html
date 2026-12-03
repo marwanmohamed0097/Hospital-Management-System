@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nurse Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patients') }}">Patients</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('appointments') }}">Appointments</a>
+            <a href="{{ url_for('nurses.nurse_list') }}">Nurses</a>
+        </nav>
+    </header>
+    <main class="container">
+        <h2>Nurse Search</h2>
+        <section class="card">
+            <form method="get" action="{{ url_for('nurses.nurse_search') }}">
+                <label for="nurse-query">Search by name or department</label>
+                <input id="nurse-query" name="q" type="search" value="{{ search_query }}">
+
+                <label for="nurse-shift">Shift</label>
+                <select id="nurse-shift" name="shift">
+                    <option value="">All shifts</option>
+                    <option value="Morning" {% if selected_shift == "Morning" %}selected{% endif %}>Morning</option>
+                    <option value="Evening" {% if selected_shift == "Evening" %}selected{% endif %}>Evening</option>
+                    <option value="Night" {% if selected_shift == "Night" %}selected{% endif %}>Night</option>
+                </select>
+
+                <button class="button" type="submit">Search nurses</button>
+                <a class="button" href="{{ url_for('nurses.nurse_list') }}">Back to nurses</a>
+            </form>
+        </section>
+        <section class="card table-card">
+            <h3>Nurses</h3>
+            {% if nurses %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Name</th><th>Department</th><th>Shift</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for nurse in nurses %}
+                        <tr>
+                            <td>{{ nurse.name }}</td>
+                            <td>{{ nurse.department }}</td>
+                            <td>{{ nurse.shift }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No matching nurses found.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

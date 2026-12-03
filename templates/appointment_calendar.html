@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Calendar</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+@media print {
+    .topbar, form, .button {
+        display: none !important;
+    }
+    body {
+        background: #ffffff;
+    }
+    .container {
+        width: 100%;
+        margin: 0;
+    }
+}
+</style>
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patients') }}">Patients</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('appointments') }}">Appointments</a>
+            <a href="{{ url_for('nurses.nurse_list') }}">Nurses</a>
+        </nav>
+    </header>
+    <main class="container">
+        <h2>Appointment Calendar</h2>
+        <button class="button" type="button" onclick="window.print()">Print schedule</button>
+        <section class="card">
+            <form method="get" action="{{ url_for('appointment_calendar') }}">
+                <label for="appointment-date">Select a date</label>
+                <input id="appointment-date" name="date" type="date" value="{{ selected_date }}" required>
+                <button class="button" type="submit">Show appointments</button>
+                <a class="button" href="{{ url_for('appointments') }}">Back to appointments</a>
+            </form>
+        </section>
+        <section class="card table-card">
+            <h3>Appointments</h3>
+            {% if appointments %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Specialization</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in appointments %}
+                        <tr>
+                            <td>{{ appointment.appointment_time }}</td>
+                            <td>{{ appointment.patient_name }}</td>
+                            <td>{{ appointment.doctor_name }}</td>
+                            <td>{{ appointment.specialization }}</td>
+                            <td>{{ appointment.status }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% elif selected_date %}
+            <p class="status">No appointments found for this date.</p>
+            {% else %}
+            <p class="status">Choose a date to view appointments.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
+

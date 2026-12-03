@@ -1,0 +1,44 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Summary</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="{{ url_for('appointments') }}">Appointments</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Appointment Summary</h2>
+
+        <section class="card">
+            <h3>Total appointments</h3>
+            <p>{{ summary.total }}</p>
+        </section>
+
+        <section class="card">
+            <h3>Scheduled</h3>
+            <p>{{ summary.scheduled }}</p>
+        </section>
+
+        <section class="card">
+            <h3>Cancelled</h3>
+            <p>{{ summary.cancelled }}</p>
+        </section>
+
+        <section class="card">
+            <h3>Today</h3>
+            <p>{{ summary.today }}</p>
+        </section>
+
+        <a class="button" href="{{ url_for('appointments') }}">View appointments</a>
+    </main>
+</body>
+</html>

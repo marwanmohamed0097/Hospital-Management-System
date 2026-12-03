@@ -1,0 +1,55 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Reports</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patients') }}">Patients</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('appointments') }}">Appointments</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+        </nav>
+    </header>
+    <main class="container">
+        <h2>Hospital Reports</h2>
+        <section class="card">
+            <h3>Overview</h3>
+            <p>Total patients: {{ stats.patient_count }}</p>
+            <p>Total doctors: {{ stats.doctor_count }}</p>
+            <p>Scheduled appointments: {{ stats.scheduled_count }}</p>
+        </section>
+        <section class="card table-card">
+            <h3>Upcoming appointments</h3>
+            {% if upcoming %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Date</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Specialization</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in upcoming %}
+                        <tr>
+                            <td>{{ appointment.appointment_date }}</td>
+                            <td>{{ appointment.appointment_time }}</td>
+                            <td>{{ appointment.patient_name }}</td>
+                            <td>{{ appointment.doctor_name }}</td>
+                            <td>{{ appointment.specialization }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No upcoming appointments.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

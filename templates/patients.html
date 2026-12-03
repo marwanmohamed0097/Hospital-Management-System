@@ -1,0 +1,83 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patients') }}">Patients</a>
+            <a href="{{ url_for('export_patients') }}">Export patients CSV</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('appointments') }}">Appointments</a>
+            <a href="{{ url_for('nurses.nurse_list') }}">Nurses</a>
+        </nav>
+    </header>
+    <main class="container">
+        <h2>Patient Management</h2>
+        <section class="card form-card">
+            <h3>Add a patient</h3>
+            {% if error %}<p class="error">{{ error }}</p>{% endif %}
+            <form method="post" action="{{ url_for('patients') }}">
+                <label for="name">Name</label>
+                <input id="name" name="name" required>
+                <label for="age">Age</label>
+                <input id="age" name="age" type="number" min="0" required>
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" required>
+                    <option value="">Select</option>
+                    <option>Female</option>
+                    <option>Male</option>
+                    <option>Other</option>
+                </select>
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" required>
+                <label for="address">Address</label>
+                <input id="address" name="address" required>
+                <button class="button" type="submit">Save patient</button>
+            </form>
+        </section>
+        <section class="card table-card">
+            <form method="get" action="{{ url_for('search_patients') }}">
+                <label for="patient-search">Search patients</label>
+                <input id="patient-search" name="q" type="search" placeholder="Name, phone, or address" required>
+                <button class="button" type="submit">Search</button>
+            </form>
+            <h3>Patients</h3>
+            {% if patients %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th>Address</th><th>Action</th></tr></thead>
+                    <tbody>
+                    {% for patient in patients %}
+                        <tr>
+                            <td>{{ patient.name }}</td><td>{{ patient.age }}</td>
+                            <td>{{ patient.gender }}</td><td>{{ patient.phone }}</td>
+                            <td>{{ patient.address }}</td>
+                            <td>
+                                <a class="button" href="{{ url_for('edit_patient', patient_id=patient.id) }}">Edit</a>
+                                <form method="post" action="{{ url_for('delete_patient', patient_id=patient.id) }}">
+                                    <button class="delete-button" type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No patients have been added yet.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
+
+
+
+

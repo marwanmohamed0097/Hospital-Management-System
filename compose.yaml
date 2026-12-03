@@ -1,0 +1,7 @@
+﻿services:
+  hospital:
+    build:
+      context: .
+    ports:
+      - "5001:5000"
+    restart: unless-stopped

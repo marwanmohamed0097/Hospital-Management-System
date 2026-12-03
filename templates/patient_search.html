@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patients') }}">Patients</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('appointments') }}">Appointments</a>
+            <a href="{{ url_for('nurses.nurse_list') }}">Nurses</a>
+        </nav>
+    </header>
+    <main class="container">
+        <h2>Patient Search</h2>
+        <section class="card">
+            <form method="get" action="{{ url_for('search_patients') }}">
+                <label for="patient-search">Search by name, phone, or address</label>
+                <input id="patient-search" name="q" type="search" value="{{ query }}" required>
+                <button class="button" type="submit">Search</button>
+                <a class="button" href="{{ url_for('patients') }}">Back to patients</a>
+            </form>
+        </section>
+        <section class="card table-card">
+            <h3>Search results</h3>
+            {% if patients %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th>Address</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                        <tr>
+                            <td>{{ patient.name }}</td>
+                            <td>{{ patient.age }}</td>
+                            <td>{{ patient.gender }}</td>
+                            <td>{{ patient.phone }}</td>
+                            <td>{{ patient.address }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No matching patients found.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

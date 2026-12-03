@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Doctors</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patients') }}">Patients</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('appointments') }}">Appointments</a>
+            <a href="{{ url_for('nurses.nurse_list') }}">Nurses</a>
+        </nav>
+    </header>
+    <main class="container">
+        <h2>Search Doctors</h2>
+        <section class="card">
+            <form method="get" action="{{ url_for('doctor_search') }}">
+                <label for="doctor-query">Name, specialization, or phone</label>
+                <input id="doctor-query" name="q" type="search" value="{{ search_query }}">
+
+                <label for="availability">Availability</label>
+                <select id="availability" name="availability">
+                    <option value="">All doctors</option>
+                    <option value="Available" {% if availability == "Available" %}selected{% endif %}>Available</option>
+                    <option value="Unavailable" {% if availability == "Unavailable" %}selected{% endif %}>Unavailable</option>
+                </select>
+
+                <button class="button" type="submit">Search</button>
+                <a class="button" href="{{ url_for('doctors') }}">Back to doctors</a>
+            </form>
+        </section>
+        <section class="card table-card">
+            <h3>Doctors</h3>
+            {% if doctors %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Name</th><th>Specialization</th><th>Phone</th><th>Availability</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for doctor in doctors %}
+                        <tr>
+                            <td>{{ doctor.name }}</td>
+                            <td>{{ doctor.specialization }}</td>
+                            <td>{{ doctor.phone }}</td>
+                            <td>{{ doctor.availability }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No matching doctors found.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

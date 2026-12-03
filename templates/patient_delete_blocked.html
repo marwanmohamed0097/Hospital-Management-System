@@ -1,0 +1,20 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Record Protected</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <section class="card">
+            <h1>Patient record protected</h1>
+            <p>This patient has appointment history, so the record cannot be deleted.</p>
+            <p>Latest appointment: {{ appointment.appointment_date }} at {{ appointment.appointment_time }}</p>
+            <a class="button" href="{{ url_for('patients') }}">Back to patients</a>
+            <a class="button" href="{{ url_for('appointments') }}">View appointments</a>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,132 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wards and Beds</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patients') }}">Patients</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('appointments') }}">Appointments</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            <a href="{{ url_for('beds.bed_list') }}">Wards and Beds</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Wards and Beds</h2>
+
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        {% if success %}<p class="status">{{ success }}</p>{% endif %}
+
+        <section class="card form-card">
+            <h3>Add a bed</h3>
+            <form method="post" action="{{ url_for('beds.bed_list') }}">
+                <label for="ward">Ward</label>
+                <input id="ward" name="ward" maxlength="80" required>
+
+                <label for="bed_number">Bed number</label>
+                <input id="bed_number" name="bed_number" maxlength="30" required>
+
+                <button class="button" type="submit">Add bed</button>
+            </form>
+        </section>
+
+        <section class="card form-card">
+            <h3>Admit a patient</h3>
+            {% if patients and beds %}
+            <form method="post" action="{{ url_for('beds.admit_patient') }}">
+                <label for="patient_id">Patient</label>
+                <select id="patient_id" name="patient_id" required>
+                    <option value="">Select a patient</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.id }}">{{ patient.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="bed_id">Available bed</label>
+                <select id="bed_id" name="bed_id" required>
+                    <option value="">Select a bed</option>
+                    {% for bed in beds if bed.status == "Available" %}
+                    <option value="{{ bed.id }}">{{ bed.ward }} — {{ bed.bed_number }}</option>
+                    {% endfor %}
+                </select>
+
+                <button class="button" type="submit">Admit patient</button>
+            </form>
+            {% elif not patients %}
+            <p class="status">Add a patient before creating an admission.</p>
+            {% else %}
+            <p class="status">Add a bed before creating an admission.</p>
+            {% endif %}
+        </section>
+
+        <section class="card table-card">
+            <h3>Bed availability</h3>
+            {% if beds %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Ward</th><th>Bed</th><th>Status</th><th>Patient</th><th>Admitted</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for bed in beds %}
+                        <tr>
+                            <td>{{ bed.ward }}</td>
+                            <td>{{ bed.bed_number }}</td>
+                            <td>{{ bed.status }}</td>
+                            <td>{{ bed.patient_name or "—" }}</td>
+                            <td>{{ bed.admitted_at or "—" }}</td>
+                            <td>
+                                {% if bed.admission_id %}
+                                <form method="post" action="{{ url_for('beds.discharge_patient', admission_id=bed.admission_id) }}">
+                                    <button class="delete-button" type="submit">Discharge</button>
+                                </form>
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No beds have been added yet.</p>
+            {% endif %}
+        </section>
+
+        <section class="card table-card">
+            <h3>Recent admissions</h3>
+            {% if admissions %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Patient</th><th>Ward</th><th>Bed</th><th>Admitted</th><th>Discharged</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for admission in admissions %}
+                        <tr>
+                            <td>{{ admission.patient_name }}</td>
+                            <td>{{ admission.ward }}</td>
+                            <td>{{ admission.bed_number }}</td>
+                            <td>{{ admission.admitted_at }}</td>
+                            <td>{{ admission.discharged_at or "Still admitted" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No admissions have been recorded yet.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

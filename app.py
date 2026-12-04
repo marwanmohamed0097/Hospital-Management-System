@@ -3,6 +3,7 @@ from medicine_routes import medicines_bp
 from lab_test_routes import lab_tests_bp
 from nurse_routes import nurses_bp
 from bed_routes import beds_bp
+from medical_record_routes import medical_records_bp
 import os
 import sqlite3
 
@@ -19,7 +20,11 @@ app.register_blueprint(medicines_bp)
 app.register_blueprint(lab_tests_bp)
 app.register_blueprint(nurses_bp)
 app.register_blueprint(beds_bp)
+app.register_blueprint(medical_records_bp)
+app.register_blueprint(medical_records_bp)
 app.register_blueprint(beds_bp)
+app.register_blueprint(medical_records_bp)
+app.register_blueprint(medical_records_bp)
 DATABASE = os.path.join(app.root_path, "hospital.db")
 
 
@@ -938,6 +943,7 @@ def add_security_headers(response):
 
 if __name__ == "__main__":
     app.run(debug=True)
+
 
 
 

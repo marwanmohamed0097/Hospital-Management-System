@@ -92,6 +92,7 @@
         <section class="card table-card">
             <h3>Invoices</h3>
             <a class="button" href="{{ url_for('billing.export_invoices') }}">Export invoices CSV</a>
+            <button class="button" type="button" onclick="window.print()">Print invoices</button>
             {% if invoices %}
             <div class="table-wrap">
                 <table>
@@ -150,3 +151,4 @@
     </main>
 </body>
 </html>
+

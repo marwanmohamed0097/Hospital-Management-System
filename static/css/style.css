@@ -123,3 +123,25 @@ th, td {
         margin-top: 24px;
     }
 }
+
+@media print {
+    .topbar,
+    .form-card,
+    button,
+    .button {
+        display: none !important;
+    }
+
+    body,
+    .container,
+    .card {
+        background: #fff !important;
+        box-shadow: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .table-wrap {
+        overflow: visible !important;
+    }
+}

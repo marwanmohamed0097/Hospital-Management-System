@@ -1,0 +1,7 @@
+﻿__pycache__/
+*.py[cod]
+hospital.db
+backups/
+instance/
+.venv/
+.env

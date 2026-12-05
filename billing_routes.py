@@ -80,14 +80,22 @@ def billing_dashboard():
     }
 
     message_code = request.args.get("message", "")
+    invoice_statuses = ("Unpaid", "Partially Paid", "Paid", "Overdue")
+    selected_status = request.args.get("status", "").strip()
+    if selected_status not in invoice_statuses:
+        selected_status = ""
     with get_connection() as connection:
         patients = connection.execute(
             "SELECT id, name FROM patients ORDER BY name"
         ).fetchall()
 
-        invoices = connection.execute(
-            invoice_query() + " ORDER BY invoices.created_at DESC, invoices.id DESC"
-        ).fetchall()
+        invoice_sql = "SELECT * FROM (" + invoice_query() + ") AS invoice_rows"
+        invoice_parameters = ()
+        if selected_status:
+            invoice_sql += " WHERE status = ?"
+            invoice_parameters = (selected_status,)
+        invoice_sql += " ORDER BY created_at DESC, id DESC"
+        invoices = connection.execute(invoice_sql, invoice_parameters).fetchall()
 
         open_invoices = connection.execute(
             invoice_query() + """
@@ -124,7 +132,9 @@ def billing_dashboard():
         payment_methods=PAYMENT_METHODS,
         invoiced=totals["invoiced"],
         outstanding=totals["outstanding"],
-        message=message_codes.get(message_code)
+        message=message_codes.get(message_code),
+        invoice_statuses=invoice_statuses,
+        selected_status=selected_status
     )
 
 
@@ -233,9 +243,13 @@ def record_payment():
 @billing_bp.route("/billing/export.csv")
 def export_invoices():
     with get_connection() as connection:
-        invoices = connection.execute(
-            invoice_query() + " ORDER BY invoices.created_at DESC, invoices.id DESC"
-        ).fetchall()
+        invoice_sql = "SELECT * FROM (" + invoice_query() + ") AS invoice_rows"
+        invoice_parameters = ()
+        if selected_status:
+            invoice_sql += " WHERE status = ?"
+            invoice_parameters = (selected_status,)
+        invoice_sql += " ORDER BY created_at DESC, id DESC"
+        invoices = connection.execute(invoice_sql, invoice_parameters).fetchall()
 
     output = io.StringIO()
     writer = csv.writer(output)
@@ -263,3 +277,4 @@ def export_invoices():
         as_attachment=True,
         download_name="hospital_invoices.csv"
     )
+

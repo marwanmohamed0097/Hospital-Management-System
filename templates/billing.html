@@ -91,6 +91,17 @@
 
         <section class="card table-card">
             <h3>Invoices</h3>
+            <form method="get" action="{{ url_for('billing.billing_dashboard') }}">
+                <label for="invoice-status">Filter invoices by status</label>
+                <select id="invoice-status" name="status">
+                    <option value="">All statuses</option>
+                    {% for status in invoice_statuses %}
+                    <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                </select>
+                <button class="button" type="submit">Filter invoices</button>
+                <a class="button" href="{{ url_for('billing.billing_dashboard') }}">Clear filter</a>
+            </form>
             <a class="button" href="{{ url_for('billing.export_invoices') }}">Export invoices CSV</a>
             <button class="button" type="button" onclick="window.print()">Print invoices</button>
             {% if invoices %}
@@ -151,4 +162,5 @@
     </main>
 </body>
 </html>
+
 

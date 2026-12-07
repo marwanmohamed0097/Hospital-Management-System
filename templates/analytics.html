@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Analytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patients') }}">Patients</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('appointments') }}">Appointments</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            <a href="{{ url_for('billing.billing_dashboard') }}">Billing</a>
+            <a href="{{ url_for('analytics.analytics_dashboard') }}">Analytics</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Hospital Analytics</h2>
+        <p class="intro">Operational and financial activity across the hospital.</p>
+        <p><a class="button" href="{{ url_for('analytics.export_analytics') }}">Download analytics CSV</a></p>
+
+        <section class="cards">
+            <article class="card"><h3>Patients</h3><p class="number">{{ overview.patients }}</p></article>
+            <article class="card"><h3>Doctors</h3><p class="number">{{ overview.doctors }}</p></article>
+            <article class="card"><h3>Appointments</h3><p class="number">{{ overview.appointments }}</p></article>
+            <article class="card"><h3>Scheduled</h3><p class="number">{{ overview.scheduled_appointments }}</p></article>
+            <article class="card"><h3>Completed</h3><p class="number">{{ overview.completed_appointments }}</p></article>
+            <article class="card"><h3>Cancelled</h3><p class="number">{{ overview.cancelled_appointments }}</p></article>
+            <article class="card"><h3>Bed Capacity</h3><p class="number">{{ overview.beds }}</p><p>{{ overview.occupied_beds }} occupied · {{ overview.available_beds }} available</p></article>
+            <article class="card"><h3>Active Admissions</h3><p class="number">{{ overview.active_admissions }}</p></article>
+            <article class="card"><h3>Total Invoiced</h3><p class="number">{{ "%.2f"|format(overview.total_invoiced) }}</p></article>
+            <article class="card"><h3>Payments Collected</h3><p class="number">{{ "%.2f"|format(overview.total_paid) }}</p></article>
+            <article class="card"><h3>Outstanding Balance</h3><p class="number">{{ "%.2f"|format(overview.outstanding_balance) }}</p></article>
+            <article class="card"><h3>Overdue Invoices</h3><p class="number">{{ overview.overdue_invoices }}</p></article>
+        </section>
+
+        <section class="card table-card">
+            <h3>Appointments by Status</h3>
+            {% if appointment_breakdown %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Status</th><th>Appointments</th></tr></thead>
+                    <tbody>
+                        {% for row in appointment_breakdown %}
+                        <tr><td>{{ row.status }}</td><td>{{ row.total }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No appointment data is available.</p>
+            {% endif %}
+        </section>
+
+        <section class="card table-card">
+            <h3>Monthly Payments Collected</h3>
+            {% if monthly_collections %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Month</th><th>Payments</th><th>Collected</th></tr></thead>
+                    <tbody>
+                        {% for row in monthly_collections %}
+                        <tr><td>{{ row.month }}</td><td>{{ row.payment_count }}</td><td>{{ "%.2f"|format(row.collected) }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No payment history is available.</p>
+            {% endif %}
+        </section>
+
+        <section class="card table-card">
+            <h3>Doctor Activity</h3>
+            {% if doctor_activity %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Doctor</th><th>Specialization</th><th>Total Appointments</th><th>Scheduled</th></tr></thead>
+                    <tbody>
+                        {% for row in doctor_activity %}
+                        <tr><td>{{ row.doctor_name }}</td><td>{{ row.specialization }}</td><td>{{ row.appointment_count }}</td><td>{{ row.scheduled_count }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No doctor activity is available.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

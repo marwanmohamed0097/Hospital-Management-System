@@ -1,10 +1,11 @@
-﻿from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for
 from medicine_routes import medicines_bp
 from lab_test_routes import lab_tests_bp
 from nurse_routes import nurses_bp
 from bed_routes import beds_bp
 from medical_record_routes import medical_records_bp
 from billing_routes import billing_bp
+from analytics_routes import analytics_bp
 import os
 import sqlite3
 
@@ -23,6 +24,7 @@ app.register_blueprint(nurses_bp)
 app.register_blueprint(beds_bp)
 app.register_blueprint(medical_records_bp)
 app.register_blueprint(billing_bp)
+app.register_blueprint(analytics_bp)
 DATABASE = os.path.join(app.root_path, "hospital.db")
 
 

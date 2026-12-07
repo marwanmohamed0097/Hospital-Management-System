@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -64,7 +64,10 @@
                 <h3>Billing and Payments</h3>
                 <a class="button" href="{{ url_for('billing.billing_dashboard') }}">Manage invoices and payments</a>
             </article>
-        </section>
+            <article class="card">
+                <h3>Hospital Analytics</h3>
+                <a class="button" href="{{ url_for('analytics.analytics_dashboard') }}">View analytics and export CSV</a>
+            </article>        </section>
     </main>
 </body>
 </html>

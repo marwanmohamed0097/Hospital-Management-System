@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Allergies</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patients') }}">Patients</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('appointments') }}">Appointments</a>
+            <a href="{{ url_for('medical_records.record_list') }}">Medical Records</a>
+            <a href="{{ url_for('allergies.allergy_dashboard') }}">Allergies</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Patient Allergies</h2>
+        <p class="intro">Keep allergy information and reactions with the patient record.</p>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        {% if success %}<p class="status">{{ success }}</p>{% endif %}
+
+        <section class="card form-card">
+            <h3>Add an allergy record</h3>
+            {% if patients %}
+            <form method="post" action="{{ url_for('allergies.allergy_dashboard') }}">
+                <label for="patient_id">Patient</label>
+                <select id="patient_id" name="patient_id" required>
+                    <option value="">Select a patient</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.id }}">{{ patient.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="allergen">Allergen</label>
+                <input id="allergen" name="allergen" maxlength="100" required>
+
+                <label for="reaction">Reaction</label>
+                <input id="reaction" name="reaction" maxlength="200" required>
+
+                <label for="severity">Severity</label>
+                <select id="severity" name="severity" required>
+                    {% for severity in severities %}
+                    <option value="{{ severity }}">{{ severity }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="notes">Notes</label>
+                <textarea id="notes" name="notes" maxlength="500" rows="3"></textarea>
+
+                <button class="button" type="submit">Save allergy</button>
+            </form>
+            {% else %}
+            <p class="status">Add a patient before recording an allergy.</p>
+            {% endif %}
+        </section>
+
+        <section class="card table-card">
+            <h3>Recorded allergies</h3>
+            <form method="get" action="{{ url_for('allergies.allergy_dashboard') }}">
+                <label for="patient-filter">Filter by patient</label>
+                <select id="patient-filter" name="patient_id">
+                    <option value="">All patients</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.id }}" {% if selected_patient == patient.id %}selected{% endif %}>{{ patient.name }}</option>
+                    {% endfor %}
+                </select>
+                <button class="button" type="submit">Filter</button>
+                <a class="button" href="{{ url_for('allergies.allergy_dashboard') }}">Clear</a>
+            </form>
+
+            {% if allergies %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Allergen</th>
+                            <th>Reaction</th>
+                            <th>Severity</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for allergy in allergies %}
+                        <tr>
+                            <form method="post" action="{{ url_for('allergies.edit_allergy', allergy_id=allergy.id) }}">
+                                <td>
+                                    <select name="patient_id" aria-label="Patient">
+                                        {% for patient in patients %}
+                                        <option value="{{ patient.id }}" {% if allergy.patient_id == patient.id %}selected{% endif %}>{{ patient.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                <td><input name="allergen" value="{{ allergy.allergen }}" maxlength="100" required></td>
+                                <td><input name="reaction" value="{{ allergy.reaction }}" maxlength="200" required></td>
+                                <td>
+                                    <select name="severity" aria-label="Severity">
+                                        {% for severity in severities %}
+                                        <option value="{{ severity }}" {% if allergy.severity == severity %}selected{% endif %}>{{ severity }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                <td><input name="notes" value="{{ allergy.notes }}" maxlength="500"></td>
+                                <td>
+                                    <button class="button" type="submit">Save</button>
+                            </form>
+                                    <form method="post" action="{{ url_for('allergies.delete_allergy', allergy_id=allergy.id) }}" onsubmit="return confirm('Delete this allergy record?')">
+                                        <button class="delete-button" type="submit">Delete</button>
+                                    </form>
+                                </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No allergy records match this filter.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

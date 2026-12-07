@@ -6,6 +6,7 @@ from bed_routes import beds_bp
 from medical_record_routes import medical_records_bp
 from billing_routes import billing_bp
 from analytics_routes import analytics_bp
+from waitlist_routes import waitlist_bp
 import os
 import sqlite3
 
@@ -25,6 +26,7 @@ app.register_blueprint(beds_bp)
 app.register_blueprint(medical_records_bp)
 app.register_blueprint(billing_bp)
 app.register_blueprint(analytics_bp)
+app.register_blueprint(waitlist_bp)
 DATABASE = os.path.join(app.root_path, "hospital.db")
 
 

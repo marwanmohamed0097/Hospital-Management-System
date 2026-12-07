@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Waiting List</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patients') }}">Patients</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('appointments') }}">Appointments</a>
+            <a href="{{ url_for('billing.billing_dashboard') }}">Billing</a>
+            <a href="{{ url_for('analytics.analytics_dashboard') }}">Analytics</a>
+            <a href="{{ url_for('waitlist.waitlist_dashboard') }}">Waiting List</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Appointment Waiting List</h2>
+        <p class="intro">Track patients who are waiting for an appointment.</p>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        {% if success %}<p class="status">{{ success }}</p>{% endif %}
+
+        <section class="card form-card">
+            <h3>Add to waiting list</h3>
+            {% if patients %}
+            <form method="post" action="{{ url_for('waitlist.waitlist_dashboard') }}">
+                <label for="patient_id">Patient</label>
+                <select id="patient_id" name="patient_id" required>
+                    <option value="">Select a patient</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.id }}">{{ patient.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="doctor_id">Preferred doctor (optional)</label>
+                <select id="doctor_id" name="doctor_id">
+                    <option value="">Any available doctor</option>
+                    {% for doctor in doctors %}
+                    <option value="{{ doctor.id }}">{{ doctor.name }} — {{ doctor.specialization }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="preferred_date">Preferred date</label>
+                <input id="preferred_date" name="preferred_date" type="date" required>
+
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority" required>
+                    <option value="Normal">Normal</option>
+                    <option value="Urgent">Urgent</option>
+                </select>
+
+                <label for="notes">Notes</label>
+                <textarea id="notes" name="notes" maxlength="500" rows="3"></textarea>
+
+                <button class="button" type="submit">Add to waiting list</button>
+            </form>
+            {% else %}
+            <p class="status">Add a patient before creating a waiting list entry.</p>
+            {% endif %}
+        </section>
+
+        <section class="card table-card">
+            <h3>Waiting list entries</h3>
+            <form method="get" action="{{ url_for('waitlist.waitlist_dashboard') }}">
+                <label for="status-filter">Filter by status</label>
+                <select id="status-filter" name="status">
+                    <option value="">All statuses</option>
+                    {% for status in statuses %}
+                    <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                </select>
+                <button class="button" type="submit">Apply filter</button>
+                <a class="button" href="{{ url_for('waitlist.waitlist_dashboard') }}">Clear</a>
+            </form>
+
+            {% if entries %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Preferred date</th>
+                            <th>Priority</th>
+                            <th>Notes</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in entries %}
+                        <tr>
+                            <td>{{ entry.patient_name }}</td>
+                            <td>{% if entry.doctor_name %}{{ entry.doctor_name }} — {{ entry.specialization }}{% else %}Any available doctor{% endif %}</td>
+                            <td>{{ entry.preferred_date }}</td>
+                            <td>{{ entry.priority }}</td>
+                            <td>{{ entry.notes or "—" }}</td>
+                            <td>
+                                <form method="post" action="{{ url_for('waitlist.update_waitlist_status', entry_id=entry.id) }}">
+                                    <select name="status" aria-label="Status for {{ entry.patient_name }}">
+                                        {% for status in statuses %}
+                                        <option value="{{ status }}" {% if entry.status == status %}selected{% endif %}>{{ status }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button class="button" type="submit">Save</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form method="post" action="{{ url_for('waitlist.delete_waitlist_entry', entry_id=entry.id) }}" onsubmit="return confirm('Delete this waiting list entry?')">
+                                    <button class="delete-button" type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No waiting list entries match this filter.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

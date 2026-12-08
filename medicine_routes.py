@@ -1,127 +1,75 @@
-﻿from flask import Blueprint, render_template, request, redirect, url_for
-import os
-import sqlite3
+from flask import Blueprint, redirect, render_template, request, url_for
+from medicine_inventory_service import MedicineInventoryService
+
 
 medicines_bp = Blueprint("medicines", __name__)
-DATABASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hospital.db")
-
-
-def get_connection():
-    connection = sqlite3.connect(DATABASE)
-    connection.row_factory = sqlite3.Row
-    return connection
+inventory = MedicineInventoryService()
 
 
 @medicines_bp.before_request
 def prepare_medicine_table():
-    with get_connection() as connection:
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS medicines (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                quantity INTEGER NOT NULL,
-                price REAL NOT NULL
-            )
-        """)
+    inventory.initialize()
 
 
-@medicines_bp.route("/medicines", methods=["GET", "POST"])
-def medicine_list():
-    error = None
-
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        quantity_text = request.form.get("quantity", "").strip()
-        price_text = request.form.get("price", "").strip()
-
-        if not all([name, quantity_text, price_text]):
-            error = "Please complete all fields."
-        else:
-            try:
-                quantity = int(quantity_text)
-                price = float(price_text)
-                if quantity < 0 or price < 0:
-                    error = "Quantity and price cannot be negative."
-            except ValueError:
-                error = "Quantity must be a whole number and price must be numeric."
-
-        if error is None:
-            with get_connection() as connection:
-                connection.execute(
-                    "INSERT INTO medicines (name, quantity, price) VALUES (?, ?, ?)",
-                    (name, quantity, price)
-                )
-            return redirect(url_for("medicines.medicine_list"))
-
-    with get_connection() as connection:
-        medicines = connection.execute(
-            "SELECT * FROM medicines ORDER BY name"
-        ).fetchall()
-
-    return render_template("medicines.html", medicines=medicines, error=error)
-
-
-@medicines_bp.route("/medicines/<int:medicine_id>/edit", methods=["GET", "POST"])
-def edit_medicine(medicine_id):
-    with get_connection() as connection:
-        medicine = connection.execute(
-            "SELECT * FROM medicines WHERE id = ?",
-            (medicine_id,)
-        ).fetchone()
-
-    if medicine is None:
-        return redirect(url_for("medicines.medicine_list"))
-
-    form_data = {
-        "name": medicine["name"],
-        "quantity": medicine["quantity"],
-        "price": medicine["price"]
-    }
-    error = None
-
-    if request.method == "POST":
-        form_data = {
-            "name": request.form.get("name", "").strip(),
-            "quantity": request.form.get("quantity", "").strip(),
-            "price": request.form.get("price", "").strip()
-        }
-
-        if not all(form_data.values()):
-            error = "Please complete all fields."
-        else:
-            try:
-                quantity = int(form_data["quantity"])
-                price = float(form_data["price"])
-                if quantity < 0 or price < 0:
-                    error = "Quantity and price cannot be negative."
-            except ValueError:
-                error = "Quantity must be a whole number and price must be numeric."
-
-        if error is None:
-            with get_connection() as connection:
-                connection.execute(
-                    """
-                    UPDATE medicines
-                    SET name = ?, quantity = ?, price = ?
-                    WHERE id = ?
-                    """,
-                    (form_data["name"], quantity, price, medicine_id)
-                )
-            return redirect(url_for("medicines.medicine_list"))
-
+def render_medicine_list(error=None):
     return render_template(
-        "edit_medicine.html",
-        medicine=form_data,
+        "medicines.html",
+        medicines=inventory.list_medicines(),
+        summary=inventory.get_summary(),
         error=error
     )
 
 
+@medicines_bp.route("/medicines", methods=["GET", "POST"])
+def medicine_list():
+    if request.method == "POST":
+        try:
+            medicine = inventory.normalize_form(request.form)
+            inventory.create_medicine(medicine)
+            return redirect(url_for("medicines.medicine_list", message="saved"))
+        except ValueError as exc:
+            return render_medicine_list(str(exc))
+
+    message = "Medicine saved successfully." if request.args.get("message") == "saved" else None
+    return render_template(
+        "medicines.html",
+        medicines=inventory.list_medicines(),
+        summary=inventory.get_summary(),
+        error=None,
+        success=message
+    )
+
+
+@medicines_bp.route("/medicines/alerts")
+def medicine_alerts():
+    return render_template(
+        "medicine_alerts.html",
+        alerts=inventory.get_alerts(),
+        summary=inventory.get_summary()
+    )
+
+
+@medicines_bp.route("/medicines/<int:medicine_id>/edit", methods=["GET", "POST"])
+def edit_medicine(medicine_id):
+    medicine = inventory.get_medicine(medicine_id)
+    if medicine is None:
+        return render_template("404.html"), 404
+
+    error = None
+    if request.method == "POST":
+        try:
+            values = inventory.normalize_form(request.form)
+            if not inventory.update_medicine(medicine_id, values):
+                return render_template("404.html"), 404
+            return redirect(url_for("medicines.medicine_list", message="saved"))
+        except ValueError as exc:
+            error = str(exc)
+            medicine = dict(request.form)
+
+    return render_template("edit_medicine.html", medicine=medicine, error=error)
+
+
 @medicines_bp.route("/medicines/<int:medicine_id>/delete", methods=["POST"])
 def delete_medicine(medicine_id):
-    with get_connection() as connection:
-        connection.execute(
-            "DELETE FROM medicines WHERE id = ?",
-            (medicine_id,)
-        )
-
+    inventory.delete_medicine(medicine_id)
     return redirect(url_for("medicines.medicine_list"))

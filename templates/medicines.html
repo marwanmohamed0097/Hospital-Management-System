@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -15,6 +15,7 @@
             <a href="{{ url_for('doctors') }}">Doctors</a>
             <a href="{{ url_for('appointments') }}">Appointments</a>
             <a href="{{ url_for('medicines.medicine_list') }}">Medicines</a>
+            <a href="{{ url_for('medicines.medicine_alerts') }}">Inventory Alerts</a>
             <a href="{{ url_for('nurses.nurse_list') }}">Nurses</a>
             <a href="{{ url_for('lab_tests.test_list') }}">Lab Tests</a>
         </nav>
@@ -22,18 +23,36 @@
 
     <main class="container">
         <h2>Medicine Inventory</h2>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        {% if success %}<p class="status">{{ success }}</p>{% endif %}
+
+        <section class="cards">
+            <article class="card"><h3>Total Medicines</h3><p class="number">{{ summary.total }}</p></article>
+            <article class="card"><h3>Out of Stock</h3><p class="number">{{ summary.out_of_stock }}</p></article>
+            <article class="card"><h3>Low Stock</h3><p class="number">{{ summary.low_stock }}</p></article>
+            <article class="card"><h3>Expired</h3><p class="number">{{ summary.expired }}</p></article>
+            <article class="card"><h3>Expiring Within 30 Days</h3><p class="number">{{ summary.expiring_soon }}</p></article>
+        </section>
+
+        <p><a class="button" href="{{ url_for('medicines.medicine_alerts') }}">View inventory alerts</a></p>
+
         <section class="card form-card">
             <h3>Add medicine</h3>
-            {% if error %}<p class="error">{{ error }}</p>{% endif %}
             <form method="post" action="{{ url_for('medicines.medicine_list') }}">
                 <label for="name">Medicine name</label>
-                <input id="name" name="name" required>
+                <input id="name" name="name" maxlength="120" required>
 
                 <label for="quantity">Quantity</label>
                 <input id="quantity" name="quantity" type="number" min="0" step="1" required>
 
+                <label for="minimum_stock">Low-stock alert threshold</label>
+                <input id="minimum_stock" name="minimum_stock" type="number" min="0" value="5" required>
+
                 <label for="price">Price per unit</label>
                 <input id="price" name="price" type="number" min="0" step="0.01" required>
+
+                <label for="expiry_date">Expiry date</label>
+                <input id="expiry_date" name="expiry_date" type="date">
 
                 <button class="button" type="submit">Save medicine</button>
             </form>
@@ -44,14 +63,18 @@
             {% if medicines %}
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Name</th><th>Quantity</th><th>Price</th><th>Stock status</th><th>Actions</th></tr></thead>
+                    <thead>
+                        <tr><th>Name</th><th>Quantity</th><th>Minimum</th><th>Price</th><th>Expiry date</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
                     <tbody>
                     {% for medicine in medicines %}
                         <tr>
                             <td>{{ medicine.name }}</td>
                             <td>{{ medicine.quantity }}</td>
+                            <td>{{ medicine.minimum_stock }}</td>
                             <td>{{ "%.2f"|format(medicine.price) }}</td>
-                            <td>{% if medicine.quantity <= 5 %}Low stock{% else %}In stock{% endif %}</td>
+                            <td>{{ medicine.expiry_date or "Not set" }}</td>
+                            <td>{{ medicine.status }}</td>
                             <td>
                                 <a class="button" href="{{ url_for('medicines.edit_medicine', medicine_id=medicine.id) }}">Edit</a>
                                 <form method="post" action="{{ url_for('medicines.delete_medicine', medicine_id=medicine.id) }}">

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Inventory Alerts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('medicines.medicine_list') }}">Medicines</a>
+            <a href="{{ url_for('medicines.medicine_alerts') }}">Inventory Alerts</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Medicine Inventory Alerts</h2>
+        <p class="intro">Medicines below their stock threshold or nearing their expiry date.</p>
+
+        <section class="cards">
+            <article class="card"><h3>Out of Stock</h3><p class="number">{{ summary.out_of_stock }}</p></article>
+            <article class="card"><h3>Low Stock</h3><p class="number">{{ summary.low_stock }}</p></article>
+            <article class="card"><h3>Expired</h3><p class="number">{{ summary.expired }}</p></article>
+            <article class="card"><h3>Expiring Within 30 Days</h3><p class="number">{{ summary.expiring_soon }}</p></article>
+        </section>
+
+        <section class="card table-card">
+            <h3>Items requiring attention</h3>
+            {% if alerts %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Medicine</th><th>Quantity</th><th>Minimum stock</th><th>Expiry date</th><th>Alert</th><th>Action</th></tr></thead>
+                    <tbody>
+                    {% for medicine in alerts %}
+                        <tr>
+                            <td>{{ medicine.name }}</td>
+                            <td>{{ medicine.quantity }}</td>
+                            <td>{{ medicine.minimum_stock }}</td>
+                            <td>{{ medicine.expiry_date or "Not set" }}</td>
+                            <td>{{ medicine.status }}</td>
+                            <td><a class="button" href="{{ url_for('medicines.edit_medicine', medicine_id=medicine.id) }}">Update</a></td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">There are no medicine inventory alerts.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

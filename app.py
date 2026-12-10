@@ -8,6 +8,7 @@ from billing_routes import billing_bp
 from analytics_routes import analytics_bp
 from waitlist_routes import waitlist_bp
 from allergy_routes import allergy_bp
+from audit_routes import audit_bp
 import os
 import sqlite3
 
@@ -29,6 +30,7 @@ app.register_blueprint(billing_bp)
 app.register_blueprint(analytics_bp)
 app.register_blueprint(waitlist_bp)
 app.register_blueprint(allergy_bp)
+app.register_blueprint(audit_bp)
 DATABASE = os.path.join(app.root_path, "hospital.db")
 
 

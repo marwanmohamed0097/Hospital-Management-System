@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Audit Log</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Hospital Management</h1>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patients') }}">Patients</a>
+            <a href="{{ url_for('doctors') }}">Doctors</a>
+            <a href="{{ url_for('appointments') }}">Appointments</a>
+            <a href="{{ url_for('audit.audit_log') }}">Audit Log</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>System Audit Log</h2>
+        <p class="intro">Review when records were created, changed, or deleted.</p>
+
+        <section class="cards">
+            <article class="card"><h3>Events Today</h3><p class="number">{{ summary.today }}</p></article>
+            <article class="card"><h3>Total Events</h3><p class="number">{{ summary.total }}</p></article>
+            <article class="card"><h3>Created</h3><p class="number">{{ summary.created }}</p></article>
+            <article class="card"><h3>Updated</h3><p class="number">{{ summary.updated }}</p></article>
+            <article class="card"><h3>Deleted</h3><p class="number">{{ summary.deleted }}</p></article>
+        </section>
+
+        <section class="card table-card">
+            <h3>Recorded events</h3>
+            <form method="get" action="{{ url_for('audit.audit_log') }}">
+                <label for="entity">Record type</label>
+                <select id="entity" name="entity">
+                    <option value="">All record types</option>
+                    {% for entity in entities %}
+                    <option value="{{ entity }}" {% if selected_entity == entity %}selected{% endif %}>{{ entity.replace("_", " ")|title }}</option>
+                    {% endfor %}
+                </select>
+                <label for="action">Action</label>
+                <select id="action" name="action">
+                    <option value="">All actions</option>
+                    {% for action in actions %}
+                    <option value="{{ action }}" {% if selected_action == action %}selected{% endif %}>{{ action }}</option>
+                    {% endfor %}
+                </select>
+                <button class="button" type="submit">Filter</button>
+                <a class="button" href="{{ url_for('audit.export_audit_log', entity=selected_entity, action=selected_action) }}">Download CSV</a>
+            </form>
+
+            {% if events %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Event</th><th>Record type</th><th>Record ID</th><th>Action</th><th>Time</th></tr></thead>
+                    <tbody>
+                    {% for event in events %}
+                        <tr>
+                            <td>{{ event.id }}</td>
+                            <td>{{ event.entity_type.replace("_", " ")|title }}</td>
+                            <td>{{ event.entity_id }}</td>
+                            <td>{{ event.action }}</td>
+                            <td>{{ event.occurred_at }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="status">No events match these filters. New changes will be recorded from now on.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
